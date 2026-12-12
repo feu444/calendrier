@@ -31,6 +31,29 @@ def initialiser():
         )
 
 
+def amorcer():
+    """Ajoute les matchs de matchs.json s'ils ne sont pas déjà en base."""
+    chemin = os.path.join(BASE, "matchs.json")
+    if not os.path.exists(chemin):
+        return
+    try:
+        with open(chemin, "r", encoding="utf-8") as f:
+            matchs = json.load(f)
+    except (ValueError, OSError):
+        return
+    with connexion() as conn:
+        for m in matchs:
+            existe = conn.execute(
+                "SELECT 1 FROM evenements WHERE jour = ? AND titre = ?",
+                (m["jour"], m["titre"]),
+            ).fetchone()
+            if existe:
+                continue
+            conn.execute(
+                "INSERT INTO evenements (jour, heure, titre) VALUES (?, ?, ?)",
+                (m["jour"], m.get("heure", ""), m["titre"]),
+            )
+
 def evenements_du_mois(annee, mois):
     prefixe = "%04d-%02d-" % (annee, mois)
     with connexion() as conn:
@@ -46,6 +69,7 @@ def evenements_du_mois(annee, mois):
 
 def grille(annee, mois, par_jour):
     import calendar
+import json
     semaines = calendar.Calendar(firstweekday=0).monthdayscalendar(annee, mois)
     auj = date.today()
     html = []
@@ -192,6 +216,7 @@ def supprimer(identifiant):
 
 
 initialiser()
+amorcer()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
