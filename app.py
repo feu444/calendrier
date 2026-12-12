@@ -121,6 +121,9 @@ PAGE = """<!doctype html>
   li:last-child{border-bottom:0}
   li form{margin:0;width:auto}
   li button{background:#243040;color:#ff8f8f;width:32px;height:32px;padding:0;font-size:16px}
+  .ev{flex:1}
+  .ev1{font-size:14px}
+  .ev2{font-size:12px;color:#9fb0c2;margin-top:3px}
   .vide{color:#7d8ea0;font-size:14px;margin:4px 0}
   .erreur{color:#ff8f8f;font-size:14px}
 </style></head><body data-auj="{{ auj }}"><div class="boite">
@@ -170,7 +173,10 @@ function choisir(jour, el) {
                  '<input type="hidden" name="m" value="' + COURANT + '">' +
                  '<button type="submit" title="Supprimer">×</button></form>';
       }
-      html += "<li><span>" + heure + e.t + "</span>" + bouton + "</li>";
+      var parties = e.t.split(" — ");
+      var principal = parties[0];
+      var chaine = parties[1] ? '<div class="ev2">📺 ' + parties[1] + "</div>" : "";
+      html += '<li><div class="ev"><div class="ev1">' + heure + principal + "</div>" + chaine + "</div>" + bouton + "</li>";
     }
     html += "</ul>";
   }
