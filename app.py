@@ -31,29 +31,6 @@ def initialiser():
         )
 
 
-def amorcer():
-    """Ajoute les matchs de matchs.json s'ils ne sont pas déjà en base."""
-    chemin = os.path.join(BASE, "matchs.json")
-    if not os.path.exists(chemin):
-        return
-    try:
-        with open(chemin, "r", encoding="utf-8") as f:
-            matchs = json.load(f)
-    except (ValueError, OSError):
-        return
-    with connexion() as conn:
-        for m in matchs:
-            existe = conn.execute(
-                "SELECT 1 FROM evenements WHERE jour = ? AND titre = ?",
-                (m["jour"], m["titre"]),
-            ).fetchone()
-            if existe:
-                continue
-            conn.execute(
-                "INSERT INTO evenements (jour, heure, titre) VALUES (?, ?, ?)",
-                (m["jour"], m.get("heure", ""), m["titre"]),
-            )
-
 def evenements_du_mois(annee, mois):
     prefixe = "%04d-%02d-" % (annee, mois)
     with connexion() as conn:
@@ -66,6 +43,26 @@ def evenements_du_mois(annee, mois):
         par_jour.setdefault(int(ligne["jour"][-2:]), []).append(ligne)
     return par_jour
 
+
+def matchs_fixes():
+    """Matchs listés dans matchs.json, affichés sans être enregistrés en base."""
+    chemin = os.path.join(BASE, "matchs.json")
+    if not os.path.exists(chemin):
+        return []
+    try:
+        with open(chemin, "r", encoding="utf-8") as f:
+            brut = json.load(f)
+    except (ValueError, OSError):
+        return []
+    matchs = []
+    for m in brut:
+        try:
+            matchs.append({"id": None, "jour": str(m["jour"]),
+                           "heure": str(m.get("heure", "")),
+                           "titre": str(m["titre"])})
+        except (KeyError, TypeError):
+            continue
+    return matchs
 
 def grille(annee, mois, par_jour):
     import calendar
@@ -143,9 +140,9 @@ PAGE = """<!doctype html>
 <ul>
 {% for e in liste %}
   <li><span>{% if e.heure %}{{ e.heure }} · {% endif %}{{ e.jour[8:10] }} {{ mois_court }} — {{ e.titre }}</span>
-      <form method="post" action="/supprimer/{{ e.id }}">
+      {% if e["id"] %}<form method="post" action="/supprimer/{{ e.id }}">
         <input type="hidden" name="m" value="{{ courant }}">
-        <button type="submit" title="Supprimer">×</button></form></li>
+        <button type="submit" title="Supprimer">×</button></form>{% endif %}</li>
 {% endfor %}
 </ul>
 {% else %}<p class="vide-msg">Aucun événement ce mois-ci.</p>{% endif %}
@@ -163,6 +160,11 @@ def accueil():
     except (ValueError, TypeError):
         annee, mois = auj.year, auj.month
     par_jour = evenements_du_mois(annee, mois)
+    prefixe = "%04d-%02d-" % (annee, mois)
+    for m in matchs_fixes():
+        if not m["jour"].startswith(prefixe):
+            continue
+        par_jour.setdefault(int(m["jour"][-2:]), []).append(m)
     liste = []
     for jour in sorted(par_jour):
         liste.extend(par_jour[jour])
@@ -216,7 +218,6 @@ def supprimer(identifiant):
 
 
 initialiser()
-amorcer()
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.environ.get("PORT", 5000)))
