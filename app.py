@@ -1,3 +1,4 @@
+import json
 import os
 import sqlite3
 from datetime import date, datetime
@@ -66,7 +67,6 @@ def matchs_fixes():
 
 def grille(annee, mois, par_jour):
     import calendar
-import json
     semaines = calendar.Calendar(firstweekday=0).monthdayscalendar(annee, mois)
     auj = date.today()
     html = []
