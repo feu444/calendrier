@@ -65,7 +65,17 @@ def matchs_fixes():
     return matchs
 
 
-def grille(annee, mois, par_jour):
+LOGO = (
+    '<i class="logo"><svg viewBox="0 0 20 20" width="13" height="13">'
+    '<circle cx="10" cy="10" r="9.1" fill="#ffffff" stroke="#003087" stroke-width="0.9"/>'
+    '<path d="M14.1 6.3a4.9 4.9 0 1 0 0 7.4" fill="none" stroke="#af1e2d" stroke-width="2.1" stroke-linecap="round"/>'
+    '<rect x="8.3" y="8.4" width="0.95" height="3.2" fill="#af1e2d"/>'
+    '<rect x="10.75" y="8.4" width="0.95" height="3.2" fill="#af1e2d"/>'
+    '<rect x="8.3" y="9.5" width="3.4" height="1" fill="#af1e2d"/>'
+    '</svg></i>'
+)
+
+def grille(annee, mois, par_jour, jours_match):
     import calendar
     semaines = calendar.Calendar(firstweekday=0).monthdayscalendar(annee, mois)
     auj = date.today()
@@ -82,9 +92,10 @@ def grille(annee, mois, par_jour):
                 classes.append("auj")
             if jour in par_jour:
                 classes.append("occupe")
+            extra = LOGO if jour in jours_match else ""
             html.append('<td class="%s" data-j="%s" onclick="choisir(\'%s\', this)">'
-                        '<span>%d</span></td>' % (" ".join(classes), d.isoformat(),
-                                                  d.isoformat(), jour))
+                        '<span>%d</span>%s</td>' % (" ".join(classes), d.isoformat(),
+                                                    d.isoformat(), jour, extra))
         html.append("</tr>")
     return "".join(html)
 
@@ -103,7 +114,8 @@ PAGE = """<!doctype html>
   .nav a{color:#9fb0c2;text-decoration:none;padding:6px 12px;border:1px solid #2a333f;border-radius:8px}
   table{width:100%;border-collapse:collapse;table-layout:fixed}
   th{font-size:11px;color:#7d8ea0;font-weight:500;padding:6px 0}
-  td{height:44px;text-align:center;font-size:15px}
+  td{height:44px;text-align:center;font-size:15px;position:relative}
+  .logo{position:absolute;top:3px;right:3px;line-height:0}
   td.jour{cursor:pointer}
   td.jour span{display:inline-block;width:32px;height:32px;line-height:32px;border-radius:16px}
   td.auj span{background:#2f81f7;color:#fff;font-weight:600}
@@ -209,9 +221,11 @@ def accueil():
         annee, mois = auj.year, auj.month
     par_jour = evenements_du_mois(annee, mois)
     prefixe = "%04d-%02d-" % (annee, mois)
+    jours_match = set()
     for m in matchs_fixes():
         if not m["jour"].startswith(prefixe):
             continue
+        jours_match.add(int(m["jour"][-2:]))
         par_jour.setdefault(int(m["jour"][-2:]), []).append(m)
     donnees = {}
     for evts in par_jour.values():
@@ -224,7 +238,7 @@ def accueil():
     suiv = (annee + 1, 1) if mois == 12 else (annee, mois + 1)
     return render_template_string(
         PAGE,
-        calendrier=grille(annee, mois, par_jour),
+        calendrier=grille(annee, mois, par_jour, jours_match),
         jours=[j.capitalize() for j in JOURS],
         titre="%s %d" % (MOIS[mois - 1].capitalize(), annee),
         donnees=json.dumps(donnees, ensure_ascii=False),
