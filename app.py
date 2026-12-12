@@ -46,7 +46,6 @@ def evenements_du_mois(annee, mois):
 
 
 def matchs_fixes():
-    """Matchs listés dans matchs.json, affichés sans être enregistrés en base."""
     chemin = os.path.join(BASE, "matchs.json")
     if not os.path.exists(chemin):
         return []
@@ -65,6 +64,7 @@ def matchs_fixes():
             continue
     return matchs
 
+
 def grille(annee, mois, par_jour):
     import calendar
     semaines = calendar.Calendar(firstweekday=0).monthdayscalendar(annee, mois)
@@ -74,7 +74,7 @@ def grille(annee, mois, par_jour):
         html.append("<tr>")
         for jour in semaine:
             if jour == 0:
-                html.append("<td class=\"vide\"></td>")
+                html.append('<td class="vide"></td>')
                 continue
             d = date(annee, mois, jour)
             classes = ["jour"]
@@ -82,7 +82,9 @@ def grille(annee, mois, par_jour):
                 classes.append("auj")
             if jour in par_jour:
                 classes.append("occupe")
-            html.append("<td class=\"%s\"><span>%d</span></td>" % (" ".join(classes), jour))
+            html.append('<td class="%s" data-j="%s" onclick="choisir(\'%s\', this)">'
+                        '<span>%d</span></td>' % (" ".join(classes), d.isoformat(),
+                                                  d.isoformat(), jour))
         html.append("</tr>")
     return "".join(html)
 
@@ -101,23 +103,27 @@ PAGE = """<!doctype html>
   .nav a{color:#9fb0c2;text-decoration:none;padding:6px 12px;border:1px solid #2a333f;border-radius:8px}
   table{width:100%;border-collapse:collapse;table-layout:fixed}
   th{font-size:11px;color:#7d8ea0;font-weight:500;padding:6px 0}
-  td{height:42px;text-align:center;font-size:15px;border-radius:8px}
-  td.vide{}
-  td.jour span{display:inline-block;width:30px;height:30px;line-height:30px;border-radius:15px}
+  td{height:44px;text-align:center;font-size:15px}
+  td.jour{cursor:pointer}
+  td.jour span{display:inline-block;width:32px;height:32px;line-height:32px;border-radius:16px}
   td.auj span{background:#2f81f7;color:#fff;font-weight:600}
-  td.occupe span::after{content:"•";display:block;font-size:10px;line-height:6px;color:#2f81f7}
+  td.occupe span::after{content:"•";display:block;font-size:10px;line-height:4px;color:#2f81f7}
+  td.sel span{outline:2px solid #2f81f7}
   form{display:grid;gap:8px;margin:18px 0 10px}
   input,button{width:100%;padding:11px;border-radius:10px;border:1px solid #2a333f;
                background:#171c23;color:#e8edf3;font-size:15px}
   button{background:#2f81f7;border:0;font-weight:600;color:#fff}
+  #detail{margin-top:14px;background:#171c23;border:1px solid #222a34;border-radius:12px;padding:12px}
+  #detail h2{font-size:15px;margin:0 0 8px;color:#9fb0c2;font-weight:600}
   ul{list-style:none;padding:0;margin:0}
   li{display:flex;justify-content:space-between;align-items:center;gap:8px;
-     padding:10px;border-bottom:1px solid #222a34;font-size:14px}
+     padding:10px 0;border-bottom:1px solid #222a34;font-size:14px}
+  li:last-child{border-bottom:0}
   li form{margin:0;width:auto}
-  li button{background:#243040;color:#ff8f8f;width:34px;height:34px;padding:0;font-size:16px}
-  .vide-msg{color:#7d8ea0;font-size:14px;text-align:center;padding:14px}
+  li button{background:#243040;color:#ff8f8f;width:32px;height:32px;padding:0;font-size:16px}
+  .vide{color:#7d8ea0;font-size:14px;margin:4px 0}
   .erreur{color:#ff8f8f;font-size:14px}
-</style></head><body><div class="boite">
+</style></head><body data-auj="{{ auj }}"><div class="boite">
 <h1>Calendrier</h1>
 <div class="nav">
   <a href="/?m={{ prec }}">‹</a>
@@ -126,6 +132,7 @@ PAGE = """<!doctype html>
 </div>
 <table><tr>{% for j in jours %}<th>{{ j }}</th>{% endfor %}</tr>
 {{ calendrier|safe }}</table>
+<div id="detail"></div>
 
 {% if erreur %}<p class="erreur">{{ erreur }}</p>{% endif %}
 <form method="post" action="/ajouter">
@@ -135,18 +142,53 @@ PAGE = """<!doctype html>
   <input type="text" name="titre" placeholder="Titre de l'événement" required maxlength="120">
   <button type="submit">Ajouter</button>
 </form>
-
-{% if liste %}
-<ul>
-{% for e in liste %}
-  <li><span>{% if e.heure %}{{ e.heure }} · {% endif %}{{ e.jour[8:10] }} {{ mois_court }} — {{ e.titre }}</span>
-      {% if e["id"] %}<form method="post" action="/supprimer/{{ e.id }}">
-        <input type="hidden" name="m" value="{{ courant }}">
-        <button type="submit" title="Supprimer">×</button></form>{% endif %}</li>
-{% endfor %}
-</ul>
-{% else %}<p class="vide-msg">Aucun événement ce mois-ci.</p>{% endif %}
-</div></body></html>"""
+</div>
+<script>
+var DONNEES = {{ donnees|safe }};
+var COURANT = "{{ courant }}";
+function choisir(jour, el) {
+  var cases = document.querySelectorAll("td.jour");
+  for (var i = 0; i < cases.length; i++) { cases[i].classList.remove("sel"); }
+  if (el) { el.classList.add("sel"); }
+  var liste = DONNEES[jour] || [];
+  var d = new Date(jour + "T12:00:00");
+  var noms = ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"];
+  var mois = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
+              "août", "septembre", "octobre", "novembre", "décembre"];
+  var entete = noms[d.getDay()] + " " + d.getDate() + " " + mois[d.getMonth()];
+  var html = "<h2>" + entete + "</h2>";
+  if (!liste.length) {
+    html += '<p class="vide">Aucun événement ce jour-là.</p>';
+  } else {
+    html += "<ul>";
+    for (var j = 0; j < liste.length; j++) {
+      var e = liste[j];
+      var heure = e.h ? e.h.replace(":", " h ") + " · " : "";
+      var bouton = "";
+      if (e.id) {
+        bouton = '<form method="post" action="/supprimer/' + e.id + '">' +
+                 '<input type="hidden" name="m" value="' + COURANT + '">' +
+                 '<button type="submit" title="Supprimer">×</button></form>';
+      }
+      html += "<li><span>" + heure + e.t + "</span>" + bouton + "</li>";
+    }
+    html += "</ul>";
+  }
+  document.getElementById("detail").innerHTML = html;
+}
+window.addEventListener("load", function () {
+  var auj = document.body.getAttribute("data-auj");
+  var cle = DONNEES[auj] ? auj : null;
+  if (!cle) {
+    var cles = Object.keys(DONNEES).sort();
+    if (cles.length) { cle = cles[0]; }
+  }
+  if (cle) {
+    var cible = document.querySelector('td.jour[data-j="' + cle + '"]');
+    choisir(cle, cible);
+  } else { choisir(auj, null); }
+});
+</script></body></html>"""
 
 
 @app.route("/")
@@ -165,9 +207,13 @@ def accueil():
         if not m["jour"].startswith(prefixe):
             continue
         par_jour.setdefault(int(m["jour"][-2:]), []).append(m)
-    liste = []
-    for jour in sorted(par_jour):
-        liste.extend(par_jour[jour])
+    donnees = {}
+    for evts in par_jour.values():
+        for e in evts:
+            donnees.setdefault(e["jour"], []).append(
+                {"h": e["heure"], "t": e["titre"], "id": e["id"]})
+    for cle in donnees:
+        donnees[cle].sort(key=lambda x: (x["h"] or "99:99", x["t"]))
     prec = (annee - 1, 12) if mois == 1 else (annee, mois - 1)
     suiv = (annee + 1, 1) if mois == 12 else (annee, mois + 1)
     return render_template_string(
@@ -175,8 +221,7 @@ def accueil():
         calendrier=grille(annee, mois, par_jour),
         jours=[j.capitalize() for j in JOURS],
         titre="%s %d" % (MOIS[mois - 1].capitalize(), annee),
-        mois_court=MOIS[mois - 1][:4],
-        liste=liste,
+        donnees=json.dumps(donnees, ensure_ascii=False),
         prec="%04d-%02d" % prec,
         suiv="%04d-%02d" % suiv,
         courant="%04d-%02d" % (annee, mois),
