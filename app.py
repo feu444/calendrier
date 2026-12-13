@@ -236,7 +236,7 @@ function dessineCompte(){
   if(j>0){morceaux.push(j+" j");}
   morceaux.push(h+" h"); morceaux.push(mi+" min"); morceaux.push(se+" s");
   boite.style.display="block";
-  boite.innerHTML="Prochain match · "+PROCHAIN.jour+" à "+PROCHAIN.heure+"<b>"+PROCHAIN.titre+"</b><span class=\"reste\">dans "+morceaux.join(" ")+"</span>";
+  boite.innerHTML="Prochain match · "+PROCHAIN.jour+" à "+PROCHAIN.heure+"<b>"+PROCHAIN.titre+"</b><span class='reste'>dans "+morceaux.join(" ")+"</span>";
 }
 dessineCompte();
 setInterval(dessineCompte, 1000);
