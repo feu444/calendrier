@@ -13,6 +13,7 @@ app = Flask(__name__)
 MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
         "août", "septembre", "octobre", "novembre", "décembre"]
 JOURS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"]
+JOURSLONG = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
 
 def connexion():
@@ -236,7 +237,7 @@ function dessineCompte(){
   if(j>0){morceaux.push(j+" j");}
   morceaux.push(h+" h"); morceaux.push(mi+" min"); morceaux.push(se+" s");
   boite.style.display="block";
-  boite.innerHTML="Prochain match · "+PROCHAIN.jour+" à "+PROCHAIN.heure+"<b>"+PROCHAIN.titre+"</b><span class='reste'>dans "+morceaux.join(" ")+"</span>";
+  boite.innerHTML="Prochain match · "+PROCHAIN.quand+"<b>"+PROCHAIN.titre+"</b><span class='reste'>dans "+morceaux.join(" ")+"</span>";
 }
 dessineCompte();
 setInterval(dessineCompte, 1000);
@@ -276,7 +277,10 @@ def accueil():
     if futurs:
         m0 = futurs[0]
         titre = m0["titre"].split(" — ")[0].replace("🏒 ", "")
-        prochain = {"d": m0["jour"] + "T" + (m0["heure"] or "00:00"),
+        d0 = date.fromisoformat(m0["jour"])
+        hh0 = (m0["heure"] or "00:00").replace(":", " h ")
+        quand = "%s %d %s à %s" % (JOURSLONG[d0.weekday()], d0.day, MOIS[d0.month - 1], hh0)
+        prochain = {"quand": quand, "d": m0["jour"] + "T" + (m0["heure"] or "00:00"),
                     "jour": m0["jour"], "heure": m0["heure"], "titre": titre}
 
     prec = (annee - 1, 12) if mois == 1 else (annee, mois - 1)
