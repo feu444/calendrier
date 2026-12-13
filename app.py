@@ -108,7 +108,7 @@ PAGE = """<!doctype html>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-       background:#0f1216;color:#e8edf3;padding:16px}
+       background:yellow;color:#e8edf3;padding:16px}
   .boite{max-width:520px;margin:0 auto}
   h1{font-size:20px;text-align:center;margin:8px 0 16px}
   .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
