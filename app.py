@@ -137,6 +137,7 @@ PAGE = """<!doctype html>
   .ev{flex:1}
   .ev1{font-size:14px}
   .ev2{font-size:12px;color:#9fb0c2;margin-top:3px}
+  .cd{font-size:12px;color:#2f81f7;font-weight:600;margin-top:4px}
   .vide{color:#7d8ea0;font-size:14px;margin:4px 0}
   .compte{background:#171c23;border:1px solid #222a34;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:#9fb0c2;text-align:center;line-height:1.4}
   .compte b{color:#fff;font-size:15px;display:block;margin-top:3px}
@@ -193,12 +194,30 @@ function choisir(jour, el) {
       var parties = e.t.split(" — ");
       var principal = parties[0];
       var chaine = parties[1] ? '<div class="ev2">📺 ' + parties[1] + "</div>" : "";
-      html += '<li><div class="ev"><div class="ev1">' + heure + principal + "</div>" + chaine + "</div>" + bouton + "</li>";
+      var compte = e.d ? '<div class="cd" data-d="' + e.d + '"></div>' : "";
+      html += '<li><div class="ev"><div class="ev1">' + heure + principal + "</div>" + chaine + compte + "</div>" + bouton + "</li>";
     }
     html += "</ul>";
   }
   document.getElementById("detail").innerHTML = html;
+  majComptes();
 }
+function majComptes(){
+  var els = document.querySelectorAll(".cd");
+  for (var i = 0; i < els.length; i++) {
+    var d = els[i].getAttribute("data-d");
+    if (!d) { continue; }
+    var r = mtlMs(d) - Date.now();
+    if (r <= 0) { els[i].textContent = "⏳ match commencé"; continue; }
+    var s = Math.floor(r / 1000);
+    var j = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), mi = Math.floor((s % 3600) / 60), se = s % 60;
+    var m = [];
+    if (j > 0) { m.push(j + " j"); }
+    m.push(h + " h"); m.push(mi + " min"); m.push(se + " s");
+    els[i].textContent = "⏳ dans " + m.join(" ");
+  }
+}
+setInterval(majComptes, 1000);
 window.addEventListener("load", function () {
   var auj = document.body.getAttribute("data-auj");
   var cle = DONNEES[auj] ? auj : null;
@@ -267,7 +286,8 @@ def accueil():
     for evts in par_jour.values():
         for e in evts:
             donnees.setdefault(e["jour"], []).append(
-                {"h": e["heure"], "t": e["titre"], "id": e["id"]})
+                {"h": e["heure"], "t": e["titre"], "id": e["id"],
+                 "d": (e["jour"] + "T" + e["heure"]) if e["heure"] else ""})
     for cle in donnees:
         donnees[cle].sort(key=lambda x: (x["h"] or "99:99", x["t"]))
     tous = matchs_fixes()
