@@ -137,9 +137,13 @@ PAGE = """<!doctype html>
   .ev1{font-size:14px}
   .ev2{font-size:12px;color:#9fb0c2;margin-top:3px}
   .vide{color:#7d8ea0;font-size:14px;margin:4px 0}
+  .compte{background:#171c23;border:1px solid #222a34;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:#9fb0c2;text-align:center;line-height:1.4}
+  .compte b{color:#fff;font-size:15px;display:block;margin-top:3px}
+  .compte .reste{color:#2f81f7;font-weight:600}
   .erreur{color:#ff8f8f;font-size:14px}
 </style></head><body data-auj="{{ auj }}"><div class="boite">
 <h1>Calendrier</h1>
+<div id="compte" class="compte" style="display:none"></div>
 <div class="nav">
   <a href="/?m={{ prec }}">‹</a>
   <strong>{{ titre }}</strong>
@@ -206,7 +210,38 @@ window.addEventListener("load", function () {
     choisir(cle, cible);
   } else { choisir(auj, null); }
 });
-</script></body></html>"""
+
+var PROCHAIN = {{ prochain|safe }};
+function mtlMs(s){
+  var d=s.split("T")[0], hh=s.split("T")[1];
+  var Y=+d.split("-")[0], M=+d.split("-")[1], D=+d.split("-")[2];
+  var H=+hh.split(":")[0], MI=+hh.split(":")[1];
+  var cible=Date.UTC(Y,M-1,D,H,MI);
+  for(var k=0;k<3;k++){
+    var f=new Intl.DateTimeFormat("en-US",{timeZone:"America/Montreal",hour12:false,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).formatToParts(new Date(cible));
+    var o={}; for(var i=0;i<f.length;i++){o[f[i].type]=f[i].value;}
+    var vu=Date.UTC(+o.year,+o.month-1,+o.day,(+o.hour)%24,+o.minute);
+    cible += Date.UTC(Y,M-1,D,H,MI)-vu;
+  }
+  return cible;
+}
+function dessineCompte(){
+  var boite=document.getElementById("compte");
+  if(!PROCHAIN){return;}
+  var reste=mtlMs(PROCHAIN.d)-Date.now();
+  if(reste<0){reste=0;}
+  var s=Math.floor(reste/1000);
+  var j=Math.floor(s/86400), h=Math.floor((s%86400)/3600), mi=Math.floor((s%3600)/60), se=s%60;
+  var morceaux=[];
+  if(j>0){morceaux.push(j+" j");}
+  morceaux.push(h+" h"); morceaux.push(mi+" min"); morceaux.push(se+" s");
+  boite.style.display="block";
+  boite.innerHTML="Prochain match · "+PROCHAIN.jour+" à "+PROCHAIN.heure+"<b>"+PROCHAIN.titre+"</b><span class=\"reste\">dans "+morceaux.join(" ")+"</span>";
+}
+dessineCompte();
+setInterval(dessineCompte, 1000);
+</script>
+</body></html>"""
 
 
 @app.route("/")
@@ -234,6 +269,16 @@ def accueil():
                 {"h": e["heure"], "t": e["titre"], "id": e["id"]})
     for cle in donnees:
         donnees[cle].sort(key=lambda x: (x["h"] or "99:99", x["t"]))
+    tous = matchs_fixes()
+    futurs = [m for m in tous if m["jour"] >= auj.isoformat()]
+    futurs.sort(key=lambda m: (m["jour"], m["heure"] or "99:99"))
+    prochain = None
+    if futurs:
+        m0 = futurs[0]
+        titre = m0["titre"].split(" — ")[0].replace("🏒 ", "")
+        prochain = {"d": m0["jour"] + "T" + (m0["heure"] or "00:00"),
+                    "jour": m0["jour"], "heure": m0["heure"], "titre": titre}
+
     prec = (annee - 1, 12) if mois == 1 else (annee, mois - 1)
     suiv = (annee + 1, 1) if mois == 12 else (annee, mois + 1)
     return render_template_string(
@@ -247,6 +292,7 @@ def accueil():
         courant="%04d-%02d" % (annee, mois),
         auj=auj.isoformat(),
         erreur=request.args.get("erreur", ""),
+        prochain=json.dumps(prochain, ensure_ascii=False),
     )
 
 
