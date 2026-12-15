@@ -1,42 +1,247 @@
 [
  {
-  "jour": "2026-12-14",
   "heure": "19:30",
-  "titre": "🏒 Canadiens c. Oilers d'Edmonton — SN+, TVA Sports"
- },
- {
   "jour": "2026-12-18",
-  "heure": "19:30",
   "titre": "🏒 Canadiens à Sabres de Buffalo — TSN2, RDS"
  },
  {
-  "jour": "2026-12-19",
   "heure": "19:00",
-  "titre": "🏒 Canadiens à Wild du Minnesota — SNE, TVA Sports"
+  "jour": "2026-12-19",
+  "titre": "🏒 Canadiens à Wild du Minnesota — SNE, TVAS"
  },
  {
-  "jour": "2026-12-22",
   "heure": "19:00",
+  "jour": "2026-12-22",
   "titre": "🏒 Canadiens à Blue Jackets de Columbus — TSN2, RDS"
  },
  {
-  "jour": "2026-12-26",
   "heure": "19:00",
-  "titre": "🏒 Canadiens c. Maple Leafs de Toronto — SN, TVA Sports"
+  "jour": "2026-12-26",
+  "titre": "🏒 Canadiens c. Maple Leafs de Toronto — SN, TVAS"
  },
  {
-  "jour": "2026-12-27",
   "heure": "19:00",
+  "jour": "2026-12-27",
   "titre": "🏒 Canadiens c. Stars de Dallas — TSN2, RDS"
  },
  {
-  "jour": "2026-12-29",
   "heure": "19:00",
+  "jour": "2026-12-29",
   "titre": "🏒 Canadiens c. Blue Jackets de Columbus — TSN2, RDS"
  },
  {
-  "jour": "2026-12-31",
   "heure": "14:00",
+  "jour": "2026-12-31",
   "titre": "🏒 Canadiens à Lightning de Tampa Bay — TSN2, RDS"
+ },
+ {
+  "heure": "13:00",
+  "jour": "2027-01-02",
+  "titre": "🏒 Canadiens à Panthers de la Floride — TVAS, TSN2"
+ },
+ {
+  "heure": "19:30",
+  "jour": "2027-01-04",
+  "titre": "🏒 Canadiens c. Blackhawks de Chicago — SN+, TVAS"
+ },
+ {
+  "heure": "19:30",
+  "jour": "2027-01-06",
+  "titre": "🏒 Canadiens c. Bruins de Boston — Prime"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-01-09",
+  "titre": "🏒 Canadiens c. Penguins de Pittsburgh — SNE, TVAS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-01-13",
+  "titre": "🏒 Canadiens c. Devils du New Jersey — Prime"
+ },
+ {
+  "heure": "20:00",
+  "jour": "2027-01-14",
+  "titre": "🏒 Canadiens à Predators de Nashville — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-01-16",
+  "titre": "🏒 Canadiens à Flyers de Philadelphie — SNE, TVAS"
+ },
+ {
+  "heure": "14:00",
+  "jour": "2027-01-18",
+  "titre": "🏒 Canadiens à Sabres de Buffalo — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-01-19",
+  "titre": "🏒 Canadiens à Capitals de Washington — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-01-21",
+  "titre": "🏒 Canadiens c. Blues de St. Louis — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-01-23",
+  "titre": "🏒 Canadiens c. Flames de Calgary — SN, TVAS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-01-26",
+  "titre": "🏒 Canadiens c. Hurricanes de la Caroline — TSN2, RDS"
+ },
+ {
+  "heure": "20:00",
+  "jour": "2027-01-28",
+  "titre": "🏒 Canadiens à Flames de Calgary — TSN2, RDS, SNW"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-01-30",
+  "titre": "🏒 Canadiens à Oilers d'Edmonton — SN, TVAS"
+ },
+ {
+  "heure": "20:30",
+  "jour": "2027-02-01",
+  "titre": "🏒 Canadiens à Canucks de Vancouver — SN+, TVAS"
+ },
+ {
+  "heure": "21:40",
+  "jour": "2027-02-03",
+  "titre": "🏒 Canadiens à Kraken de Seattle — TSN2, RDS"
+ },
+ {
+  "heure": "13:00",
+  "jour": "2027-02-13",
+  "titre": "🏒 Canadiens c. Capitals de Washington — TSN2, RDS"
+ },
+ {
+  "heure": "13:00",
+  "jour": "2027-02-14",
+  "titre": "🏒 Canadiens c. Rangers de New York — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-02-18",
+  "titre": "🏒 Canadiens à Red Wings de Detroit — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-02-20",
+  "titre": "🏒 Canadiens c. Islanders de New York — SNE, TVAS"
+ },
+ {
+  "heure": "14:00",
+  "jour": "2027-02-22",
+  "titre": "🏒 Canadiens à Flyers de Philadelphie — TSN2, RDS"
+ },
+ {
+  "heure": "22:00",
+  "jour": "2027-02-24",
+  "titre": "🏒 Canadiens à Kings de Los Angeles — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-02-27",
+  "titre": "🏒 Canadiens à Ducks d'Anaheim — SNE, TVAS"
+ },
+ {
+  "heure": "22:00",
+  "jour": "2027-03-01",
+  "titre": "🏒 Canadiens à Sharks de San Jose — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-03-04",
+  "titre": "🏒 Canadiens c. Kraken de Seattle — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-03-06",
+  "titre": "🏒 Canadiens c. Canucks de Vancouver — SN, TVAS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-03-09",
+  "titre": "🏒 Canadiens à Islanders de New York — TSN2, RDS"
+ },
+ {
+  "heure": "19:30",
+  "jour": "2027-03-10",
+  "titre": "🏒 Canadiens c. Bruins de Boston — Prime"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-03-13",
+  "titre": "🏒 Canadiens à Sénateurs d'Ottawa — SNE, SN1, TVAS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-03-16",
+  "titre": "🏒 Canadiens c. Panthers de la Floride — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-03-18",
+  "titre": "🏒 Canadiens c. Lightning de Tampa Bay — TSN2, RDS"
+ },
+ {
+  "heure": "12:30",
+  "jour": "2027-03-20",
+  "titre": "🏒 Canadiens à Red Wings de Detroit — TSN2, RDS"
+ },
+ {
+  "heure": "19:30",
+  "jour": "2027-03-22",
+  "titre": "🏒 Canadiens c. Maple Leafs de Toronto — SN+, TVAS"
+ },
+ {
+  "heure": "19:30",
+  "jour": "2027-03-24",
+  "titre": "🏒 Canadiens c. Sénateurs d'Ottawa — Prime"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-03-27",
+  "titre": "🏒 Canadiens c. Devils du New Jersey — SNE, TVAS"
+ },
+ {
+  "heure": "18:00",
+  "jour": "2027-03-28",
+  "titre": "🏒 Canadiens c. Red Wings de Detroit — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-03-30",
+  "titre": "🏒 Canadiens à Bruins de Boston — TVAS, TSN2"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-04-01",
+  "titre": "🏒 Canadiens c. Rangers de New York — TSN2, RDS"
+ },
+ {
+  "heure": "19:30",
+  "jour": "2027-04-04",
+  "titre": "🏒 Canadiens à Islanders de New York — TSN2, RDS"
+ },
+ {
+  "heure": "19:15",
+  "jour": "2027-04-06",
+  "titre": "🏒 Canadiens à Panthers de la Floride — TSN2, RDS"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-04-08",
+  "titre": "🏒 Canadiens à Lightning de Tampa Bay — TVAS, TSN2"
+ },
+ {
+  "heure": "19:00",
+  "jour": "2027-04-10",
+  "titre": "🏒 Canadiens à Sénateurs d'Ottawa — SN, TVAS"
  }
 ]
