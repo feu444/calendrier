@@ -16,6 +16,24 @@ JOURS = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"]
 JOURSLONG = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
 
 
+def maintenant_mtl():
+    """Heure locale de Montreal, sans dependance externe."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("America/Montreal")).replace(tzinfo=None)
+    except Exception:
+        from datetime import timedelta
+        return datetime.utcnow() - timedelta(hours=5)
+
+
+def debut_match(m):
+    heure = m.get("heure") or "23:59"
+    try:
+        return datetime.strptime("%s %s" % (m["jour"], heure), "%Y-%m-%d %H:%M")
+    except ValueError:
+        return None
+
+
 def connexion():
     conn = sqlite3.connect(CHEMIN_DB)
     conn.row_factory = sqlite3.Row
@@ -63,7 +81,13 @@ def matchs_fixes():
                            "titre": str(m["titre"])})
         except (KeyError, TypeError):
             continue
-    return matchs
+    maintenant = maintenant_mtl()
+    gardes = []
+    for m in matchs:
+        d = debut_match(m)
+        if d is None or d > maintenant:
+            gardes.append(m)
+    return gardes
 
 
 LOGO = (
@@ -108,26 +132,26 @@ PAGE = """<!doctype html>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
-       background:#0f1216;color:#e8edf3;padding:16px}
+       background:#6e7681;color:#ffffff;padding:16px}
   .boite{max-width:520px;margin:0 auto}
   h1{font-size:20px;text-align:center;margin:8px 0 16px}
   .nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-  .nav a{color:#9fb0c2;text-decoration:none;padding:6px 12px;border:1px solid #2a333f;border-radius:8px}
-  table{width:100%;border-collapse:collapse;table-layout:fixed}
-  th{font-size:11px;color:#7d8ea0;font-weight:500;padding:6px 0}
+  .nav a{color:#ffffff;background:#0b0d10;text-decoration:none;padding:6px 12px;border:1px solid #2a333f;border-radius:8px}
+  table{width:100%;border-collapse:separate;border-spacing:4px;table-layout:fixed}
+  th{font-size:11px;color:#ffffff;font-weight:600;padding:6px 0}
   td{height:44px;text-align:center;font-size:15px;position:relative}
-  .logo{position:absolute;top:3px;right:3px;line-height:0}
-  td.jour{cursor:pointer}
-  td.jour span{display:inline-block;width:32px;height:32px;line-height:32px;border-radius:16px}
+  .logo{position:absolute;top:3px;right:3px;line-height:0;z-index:1}
+  td.jour{cursor:pointer;background:#0b0d10;color:#ffffff;border-radius:8px;border:1px solid #222a34}
+  td.jour span{display:inline-block;width:32px;height:32px;line-height:32px;border-radius:16px;color:#ffffff}
   td.auj span{background:#2f81f7;color:#fff;font-weight:600}
-  td.occupe span::after{content:"•";display:block;font-size:10px;line-height:4px;color:#2f81f7}
-  td.sel span{outline:2px solid #2f81f7}
+  td.occupe span::after{content:"•";display:block;font-size:10px;line-height:4px;color:#58a6ff}
+  td.sel span{outline:2px solid #58a6ff}
   form{display:grid;gap:8px;margin:18px 0 10px}
   input,button{width:100%;padding:11px;border-radius:10px;border:1px solid #2a333f;
-               background:#171c23;color:#e8edf3;font-size:15px}
+               background:#0b0d10;color:#ffffff;font-size:15px}
   button{background:#2f81f7;border:0;font-weight:600;color:#fff}
-  #detail{margin-top:14px;background:#171c23;border:1px solid #222a34;border-radius:12px;padding:12px}
-  #detail h2{font-size:15px;margin:0 0 8px;color:#9fb0c2;font-weight:600}
+  #detail{margin-top:14px;background:#0b0d10;border:1px solid #222a34;border-radius:12px;padding:12px;color:#ffffff}
+  #detail h2{font-size:15px;margin:0 0 8px;color:#e6edf3;font-weight:600}
   ul{list-style:none;padding:0;margin:0}
   li{display:flex;justify-content:space-between;align-items:center;gap:8px;
      padding:10px 0;border-bottom:1px solid #222a34;font-size:14px}
@@ -135,13 +159,13 @@ PAGE = """<!doctype html>
   li form{margin:0;width:auto}
   li button{background:#243040;color:#ff8f8f;width:32px;height:32px;padding:0;font-size:16px}
   .ev{flex:1}
-  .ev1{font-size:14px}
-  .ev2{font-size:12px;color:#9fb0c2;margin-top:3px}
-  .cd{font-size:12px;color:#2f81f7;font-weight:600;margin-top:4px}
-  .vide{color:#7d8ea0;font-size:14px;margin:4px 0}
-  .compte{background:#171c23;border:1px solid #222a34;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:#9fb0c2;text-align:center;line-height:1.4}
+  .ev1{font-size:14px;color:#ffffff}
+  .ev2{font-size:12px;color:#d0d7de;margin-top:3px}
+  .cd{font-size:12px;color:#58a6ff;font-weight:600;margin-top:4px}
+  .vide{color:#d0d7de;font-size:14px;margin:4px 0}
+  .compte{background:#0b0d10;border:1px solid #222a34;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;color:#e6edf3;text-align:center;line-height:1.4}
   .compte b{color:#fff;font-size:15px;display:block;margin-top:3px}
-  .compte .reste{color:#2f81f7;font-weight:600}
+  .compte .reste{color:#58a6ff;font-weight:600}
   .erreur{color:#ff8f8f;font-size:14px}
 </style></head><body data-auj="{{ auj }}"><div class="boite">
 <h1>Calendrier</h1>
