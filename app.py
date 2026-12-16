@@ -49,6 +49,12 @@ def initialiser():
             " heure TEXT NOT NULL DEFAULT '',"
             " titre TEXT NOT NULL)"
         )
+        # Nettoyage : on retire de la base les matchs des Canadiens deja commences.
+        conn.execute(
+            "DELETE FROM evenements WHERE titre LIKE '%\U0001F3D2%' "
+            "AND (jour || ' ' || CASE WHEN heure = '' THEN '23:59' ELSE heure END) <= ?",
+            (maintenant_mtl().strftime("%Y-%m-%d %H:%M"),),
+        )
 
 
 def evenements_du_mois(annee, mois):
@@ -58,8 +64,14 @@ def evenements_du_mois(annee, mois):
             "SELECT id, jour, heure, titre FROM evenements WHERE jour LIKE ? "
             "ORDER BY jour, heure", (prefixe + "%",)
         ).fetchall()
+    maintenant = maintenant_mtl()
     par_jour = {}
     for ligne in lignes:
+        # Les matchs des Canadiens deja commences ne s'affichent plus.
+        if "\U0001F3D2" in ligne["titre"]:
+            debut = debut_match({"jour": ligne["jour"], "heure": ligne["heure"]})
+            if debut is not None and debut <= maintenant:
+                continue
         par_jour.setdefault(int(ligne["jour"][-2:]), []).append(ligne)
     return par_jour
 
