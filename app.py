@@ -179,6 +179,9 @@ PAGE = """<!doctype html>
   .compte b{color:#fff;font-size:15px;display:block;margin-top:3px}
   .compte .reste{color:#58a6ff;font-weight:600}
   .erreur{color:#ff8f8f;font-size:14px}
+  .aujn{text-align:center;margin:0 0 10px}
+  .aujn a{display:inline-block;padding:6px 14px;border-radius:999px;background:#0b0d10;border:1px solid #2a333f;color:#ffffff;text-decoration:none;font-size:13px}
+  .aujn a:active{background:#2f81f7;border-color:#2f81f7}
 </style></head><body data-auj="{{ auj }}"><div class="boite">
 <h1>Calendrier</h1>
 <div id="compte" class="compte" style="display:none"></div>
@@ -187,6 +190,7 @@ PAGE = """<!doctype html>
   <strong>{{ titre }}</strong>
   <a href="/?m={{ suiv }}">›</a>
 </div>
+<div class="aujn"><a href="/?m={{ mois_auj }}">Aujourd'hui</a></div>
 <table><tr>{% for j in jours %}<th>{{ j }}</th>{% endfor %}</tr>
 {{ calendrier|safe }}</table>
 <div id="detail"></div>
@@ -203,6 +207,7 @@ PAGE = """<!doctype html>
 <script>
 var DONNEES = {{ donnees|safe }};
 var COURANT = "{{ courant }}";
+var AUJ = "{{ auj }}";
 function choisir(jour, el) {
   var cases = document.querySelectorAll("td.jour");
   for (var i = 0; i < cases.length; i++) { cases[i].classList.remove("sel"); }
@@ -296,6 +301,12 @@ function dessineCompte(){
 }
 dessineCompte();
 setInterval(dessineCompte, 1000);
+(function(){
+  var cases = document.querySelectorAll("td.jour");
+  for (var i = 0; i < cases.length; i++) {
+    if (cases[i].getAttribute("data-j") === AUJ) { choisir(AUJ, cases[i]); return; }
+  }
+})();
 </script>
 </body></html>"""
 
@@ -353,6 +364,7 @@ def accueil():
         auj=auj.isoformat(),
         erreur=request.args.get("erreur", ""),
         prochain=json.dumps(prochain, ensure_ascii=False),
+        mois_auj="%04d-%02d" % (auj.year, auj.month),
     )
 
 
